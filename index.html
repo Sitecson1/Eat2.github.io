@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Когалым Питание 2026 · Спорт-рацион</title>
+<!-- Подключаем стили и скрипты Leaflet (бесплатная карта OpenStreetMap) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; background: #f5f7fa; color: #1e293b; }
+  .container { max-width: 900px; margin: 0 auto; padding: 1.5rem; }
+  .header { background: #0f172a; color: white; padding: 2rem 1.5rem; border-radius: 0 0 2rem 2rem; text-align: center; margin-bottom: 2rem; }
+  .header h1 { margin: 0; font-size: 2.2rem; }
+  .header p { opacity: 0.8; font-size: 1.1rem; }
+  .map-section { background: white; border-radius: 2rem; padding: 1rem; box-shadow: 0 10px 25px rgba(0,0,0,0.08); margin-bottom: 2rem; }
+  #map { height: 380px; border-radius: 1.5rem; }
+  .places-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; margin-bottom: 2.5rem; }
+  .place-card { background: white; border-radius: 1.5rem; padding: 1.2rem; box-shadow: 0 8px 18px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+  .place-card h3 { margin: 0 0 0.3rem; }
+  .place-card .price { font-weight: 700; color: #0f172a; font-size: 1.2rem; }
+  .place-card .address { color: #475569; font-size: 0.9rem; margin: 0.3rem 0; }
+  .place-card .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+  .place-card .tags span { background: #eef2ff; color: #4338ca; padding: 0.2rem 0.7rem; border-radius: 20px; font-size: 0.8rem; }
+  .budget-panel { background: white; border-radius: 2rem; padding: 1.5rem; box-shadow: 0 10px 25px rgba(0,0,0,0.08); margin-bottom: 2rem; }
+  .budget-panel h2 { margin-top: 0; }
+  .kcal { font-weight: 700; color: #059669; }
+  .plan-table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+  .plan-table th, .plan-table td { padding: 0.8rem; border-bottom: 1px solid #e2e8f0; text-align: left; }
+  .plan-table th { background: #f8fafc; }
+  .footer { text-align: center; margin-top: 2rem; font-size: 0.85rem; color: #64748b; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🍽️ Когалым: еда для спорта</h1>
+    <p>Заведения с низкими ценами · ~500 ₽/день · 2 800 ккал</p>
+  </div>
+
+  <div class="map-section">
+    <div id="map"></div>
+  </div>
+
+  <h2>📍 Проверенные места</h2>
+  <div class="places-grid" id="placesContainer"></div>
+
+  <div class="budget-panel">
+    <h2>📊 Твоя норма и бюджет</h2>
+    <p>Рост: 178 см | Вес: 63 кг | Спорт: есть<br>
+    <strong>Базовая норма:</strong> ~2 800 ккал/сут (поддержание + тренировки)<br>
+    <strong>Бюджет:</strong> 15 000 ₽ / 30 дней = <strong>500 ₽/день</strong></p>
+    
+    <h3>📅 Пример дневного меню (~490 ₽)</h3>
+    <table class="plan-table">
+      <tr><th>Приём</th><th>Блюдо</th><th>Ккал</th><th>Цена</th><th>Где</th></tr>
+      <tr><td>Завтрак</td><td>Овсяноблин с творогом / Сырники</td><td>~550</td><td>~80‑150 ₽</td><td>Тоня и её пельмени / Кафе</td></tr>
+      <tr><td>Обед</td><td>Бизнес-ланч (суп + горячее с мясом)</td><td>~900</td><td>~200‑250 ₽</td><td>Столовая №4 / Чехов</td></tr>
+      <tr><td>Ужин</td><td>Куриная грудка с гречкой / Омлет</td><td>~750</td><td>~150‑200 ₽</td><td>Готовить дома (рецепт ниже)</td></tr>
+      <tr style="font-weight: bold;"><td>Итого</td><td></td><td>~2 200</td><td>~490</td><td></td></tr>
+    </table>
+    <p>Оставшиеся ~600 ккал закрываются перекусами (орехи, фрукты, протеин).</p>
+    
+    <h3>👨‍🍳 Быстрый рецепт ужина (спортивный)</h3>
+    <p><strong>Куриное филе с гречкой и овощами:</strong><br>
+    1. Отвари 80 г гречки. 2. Обжарь 150 г куриного филе с чесноком и паприкой. 
+    3. Подай с нарезанным огурцом и помидором.<br>
+    <em>~550 ккал, 40 г белка</em></p>
+  </div>
+
+  <div class="footer">
+    <p>⚡ Карта Leaflet + OpenStreetMap (без API‑ключа) · Данные актуальны на май 2026 г.</p>
+  </div>
+</div>
+
+<script>
+  // Инициализация карты (координаты центра Когалыма)
+  const map = L.map('map').setView([62.267, 74.49], 14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 18
+  }).addTo(map);
+
+  // Данные заведений (координаты приближены к адресам)
+  const places = [
+    { name: "Столовая №4", lat: 62.2677, lng: 74.4904, price: "350 ₽", desc: "Ланч от 350 ₽. Домашняя еда, супы.", tags: ["Бизнес-ланч","Супы","Навынос"], addr: "ул. Дружбы Народов, 7" },
+    { name: "Чехов", lat: 62.2672, lng: 74.4898, price: "349 ₽", desc: "Бизнес-ланч от 349 ₽. Супы, стейки, паста.", tags: ["Бизнес-ланч","Доставка","Завтрак"], addr: "ул. Дружбы Народов, 8" },
+    { name: "Этнокафе", lat: 62.2664, lng: 74.4881, price: "300 ₽", desc: "Чек 300 ₽, европейская кухня.", tags: ["Ланч","Шашлык","Пицца"], addr: "ул. Мира, 22" },
+    { name: "Столовая №1 (Новый Парус)", lat: 62.2641, lng: 74.4829, price: "400 ₽", desc: "Русская кухня, пельмени, манты.", tags: ["Ланч от 400","Пельмени","Стейки"], addr: "ул. Молодёжная, 6" },
+    { name: "Баррель (ресторан)", lat: 62.2674, lng: 74.4913, price: "1 500 ₽", desc: "Для особого случая. Уютная атмосфера.", tags: ["Ресторан","Ужин","Европейская"], addr: "ул. Дружбы Народов, 15" }
+  ];
+
+  // Добавляем маркеры на карту и карточки в список
+  const container = document.getElementById('placesContainer');
+  places.forEach(p => {
+    // Маркер с popup
+    L.marker([p.lat, p.lng])
+      .addTo(map)
+      .bindPopup(`<b>${p.name}</b><br>${p.desc}<br><i>Чек: ${p.price}</i>`);
+
+    // Карточка в сетке
+    const card = document.createElement('div');
+    card.className = 'place-card';
+    card.innerHTML = `
+      <h3>${p.name}</h3>
+      <div class="price">${p.price}</div>
+      <div class="address">📍 ${p.addr}</div>
+      <p style="margin:0.5rem 0;">${p.desc}</p>
+      <div class="tags">${p.tags.map(t => `<span>${t}</span>`).join('')}</div>
+    `;
+    container.appendChild(card);
+  });
+</script>
+</body>
+</html>
